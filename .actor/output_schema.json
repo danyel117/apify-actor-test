@@ -3,10 +3,20 @@
     "actorOutputSchemaVersion": 1,
     "title": "Output schema",
     "properties": {
-        "results": {
+        "dataset": {
             "type": "string",
-            "title": "Results",
+            "title": "Payload dataset item",
             "template": "{{links.apiDefaultDatasetUrl}}/items"
+        },
+        "latestPosts": {
+            "type": "string",
+            "title": "Latest posts JSON",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/latest-posts.json"
+        },
+        "summary": {
+            "type": "string",
+            "title": "Run summary",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/summary.json"
         }
     }
 }

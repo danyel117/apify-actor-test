@@ -1,35 +1,68 @@
 {
     "$schema": "https://apify.com/schemas/v1/dataset.ide.json",
     "actorSpecification": 1,
-    "fields": {},
+    "fields": {
+        "type": "object",
+        "properties": {
+            "source": {
+                "type": "string"
+            },
+            "source_actor": {
+                "type": "string"
+            },
+            "scraped_at": {
+                "type": "string"
+            },
+            "max_posts_per_candidate": {
+                "type": "integer"
+            },
+            "candidate_count": {
+                "type": "integer"
+            },
+            "total_posts": {
+                "type": "integer"
+            },
+            "candidates": {
+                "type": "array"
+            }
+        }
+    },
     "views": {
         "overview": {
-            "title": "Overview",
+            "title": "Latest posts payload",
             "transformation": {
-                "fields": ["title", "url", "h1s", "h2s", "h3s"]
+                "fields": ["source", "source_actor", "scraped_at", "candidate_count", "total_posts", "max_posts_per_candidate", "candidates"]
             },
             "display": {
                 "component": "table",
                 "properties": {
-                    "title": {
-                        "label": "Title",
+                    "scraped_at": {
+                        "label": "Scraped at",
+                        "format": "date"
+                    },
+                    "source_actor": {
+                        "label": "Source actor",
                         "format": "text"
                     },
-                    "url": {
-                        "label": "URL",
-                        "format": "link"
+                    "candidate_count": {
+                        "label": "Candidates",
+                        "format": "number"
                     },
-                    "h1s": {
-                        "label": "H1s",
+                    "total_posts": {
+                        "label": "Total posts",
+                        "format": "number"
+                    },
+                    "max_posts_per_candidate": {
+                        "label": "Posts per candidate",
+                        "format": "number"
+                    },
+                    "candidates": {
+                        "label": "Candidates payload",
                         "format": "array"
                     },
-                    "h2s": {
-                        "label": "H2s",
-                        "format": "array"
-                    },
-                    "h3s": {
-                        "label": "H3s",
-                        "format": "array"
+                    "source": {
+                        "label": "Source",
+                        "format": "text"
                     }
                 }
             }

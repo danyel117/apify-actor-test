@@ -1,0 +1,19 @@
+{
+    "$schema": "https://apify.com/schemas/v1/key_value_store.ide.json",
+    "actorKeyValueStoreSchemaVersion": 1,
+    "title": "Key-value store schema",
+    "collections": {
+        "latestPosts": {
+            "title": "Latest posts JSON",
+            "description": "One JSON payload with the latest posts grouped by candidate.",
+            "key": "latest-posts.json",
+            "contentTypes": ["application/json"]
+        },
+        "summary": {
+            "title": "Run summary",
+            "description": "JSON summary of the latest scraping run.",
+            "key": "summary.json",
+            "contentTypes": ["application/json"]
+        }
+    }
+}

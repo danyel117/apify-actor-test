@@ -1,20 +1,51 @@
 {
     "$schema": "https://apify.com/schemas/v1/input.ide.json",
-    "title": "Python Crawlee BeautifulSoup Scraper",
+    "title": "X Colombia Candidate Monitor Input",
     "type": "object",
     "schemaVersion": 1,
     "properties": {
-        "start_urls": {
-            "title": "Start URLs",
+        "candidates": {
+            "title": "Candidate queries",
             "type": "array",
-            "description": "URLs to start with",
-            "prefill": [
+            "description": "JSON array of candidates and the X search query to use for each one.",
+            "editor": "json",
+            "default": [
                 {
-                    "url": "https://apify.com"
+                    "name": "Iv\u00e1n Cepeda",
+                    "query": "(\"Iv\u00e1n Cepeda\" OR \"Ivan Cepeda\")"
+                },
+                {
+                    "name": "Paloma Valencia",
+                    "query": "\"Paloma Valencia\""
+                },
+                {
+                    "name": "Abelardo De La Espriella",
+                    "query": "(\"Abelardo De La Espriella\" OR \"Abelardo de la Espriella\")"
                 }
             ],
-            "editor": "requestListSources"
+            "prefill": [
+                {
+                    "name": "Iv\u00e1n Cepeda",
+                    "query": "(\"Iv\u00e1n Cepeda\" OR \"Ivan Cepeda\")"
+                },
+                {
+                    "name": "Paloma Valencia",
+                    "query": "\"Paloma Valencia\""
+                },
+                {
+                    "name": "Abelardo De La Espriella",
+                    "query": "(\"Abelardo De La Espriella\" OR \"Abelardo de la Espriella\")"
+                }
+            ]
+        },
+        "max_posts_per_candidate": {
+            "title": "Max posts per candidate",
+            "type": "integer",
+            "description": "Maximum number of recent posts to return for each candidate.",
+            "default": 10,
+            "minimum": 1,
+            "maximum": 20
         }
     },
-    "required": ["start_urls"]
+    "required": []
 }

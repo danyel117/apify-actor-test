@@ -1,114 +1,138 @@
-# Python Crawlee & BeautifulSoup Actor Template
+## What does X Colombia Candidate Monitor do?
 
-<!-- This is an Apify template readme -->
+**X Colombia Candidate Monitor** collects the **latest 10 posts** for **Iván Cepeda**, **Paloma Valencia**, and **Abelardo De La Espriella**, and outputs everything as **one JSON payload**. Instead of scraping X directly in this Actor, it orchestrates a dedicated Apify X scraper actor under the hood and reshapes the result into a stable payload stored in the Apify dataset and in the default key-value store as `latest-posts.json`.
 
-This template example was built with [Crawlee for Python](https://crawlee.dev/python) to scrape data from a website using [Beautiful Soup](https://pypi.org/project/beautifulsoup4/) wrapped into [BeautifulSoupCrawler](https://crawlee.dev/python/api/class/BeautifulSoupCrawler).
+You can run it locally with `apify run` or on the [Apify platform](https://apify.com/) for monitoring, scheduling, storage, and API access. The intended downstream use is to trigger an n8n workflow, fetch the JSON payload, and pass those posts into an AI step for sentiment analysis.
 
-## Quick Start
+## Why use X Colombia Candidate Monitor?
 
-Once you've installed the dependencies, start the Actor:
+This Actor is useful if you want a simple political monitoring feed without building a full crawler or database layer.
 
-```bash
-apify run
+Common use cases:
+
+- Get the most recent public X conversation around each candidate.
+- Feed one clean JSON object directly into n8n.
+- Run downstream AI analysis on the latest candidate mentions.
+- Schedule recurring political sentiment checks in Apify.
+
+The Actor is intentionally shaped for automation: one run produces one payload.
+
+## How to use X Colombia Candidate Monitor
+
+1. Open the Actor in Apify Console or run it locally with `apify run`.
+2. In the **Input** tab, keep the default candidate list or replace it with your own search queries.
+3. Leave `max_posts_per_candidate` at `10` if you want the standard sentiment-analysis payload.
+4. Run the Actor.
+5. Read the payload from the dataset or from `latest-posts.json` in the key-value store.
+6. In n8n, trigger on Actor completion and fetch `latest-posts.json` for the next AI step.
+
+## Input
+
+Configure the Actor from the **Input** tab.
+
+Main fields:
+
+- `candidates`: JSON array of candidate definitions with `name` and `query`.
+- `max_posts_per_candidate`: Maximum number of recent posts returned for each candidate. Default: `10`.
+
+Example input:
+
+```json
+{
+  "candidates": [
+    {
+      "name": "Iván Cepeda",
+      "query": "(\"Iván Cepeda\" OR \"Ivan Cepeda\")"
+    },
+    {
+      "name": "Paloma Valencia",
+      "query": "\"Paloma Valencia\""
+    },
+    {
+      "name": "Abelardo De La Espriella",
+      "query": "(\"Abelardo De La Espriella\" OR \"Abelardo de la Espriella\")"
+    }
+  ],
+  "max_posts_per_candidate": 10
+}
 ```
 
-Once your Actor is ready, you can push it to the Apify Console:
+## Output
 
-```bash
-apify login # first, you need to log in if you haven't already done so
+The Actor produces a single JSON payload per run.
 
-apify push
+It is available in two places:
+
+- Dataset: one item containing the full payload.
+- Key-value store: `latest-posts.json`.
+
+Example output:
+
+```json
+{
+  "source": "x.com",
+  "scraped_at": "2026-04-20T17:00:00.000000+00:00",
+  "max_posts_per_candidate": 10,
+  "candidate_count": 3,
+  "total_posts": 30,
+  "candidates": [
+    {
+      "name": "Iván Cepeda",
+      "query": "(\"Iván Cepeda\" OR \"Ivan Cepeda\")",
+      "status": "ok",
+      "post_count": 10,
+      "posts": [
+        {
+          "post_id": "1901234567890123456",
+          "post_url": "https://x.com/example/status/1901234567890123456",
+          "author_display_name": "Example User",
+          "author_handle": "@example",
+          "posted_at": "2026-04-20T16:55:00.000Z",
+          "text": "Post mentioning Iván Cepeda...",
+          "lang": "es"
+        }
+      ]
+    }
+  ]
+}
 ```
 
-## Project Structure
+You can download the dataset in various formats such as JSON, HTML, CSV, or Excel.
 
-```text
-.actor/
-├── actor.json # Actor config: name, version, env vars, runtime settings
-├── dataset_schema.json # Structure and representation of data produced by an Actor
-├── input_schema.json # Input validation & Console form definition
-└── output_schema.json # Specifies where an Actor stores its output
-src/
-└── main.py # Actor entry point and orchestrator
-storage/ # Local storage (mirrors Cloud during development)
-├── datasets/ # Output items (JSON objects)
-├── key_value_stores/ # Files, config, INPUT
-└── request_queues/ # Pending crawl requests
-Dockerfile # Container image definition
-```
+## Data table
 
-For more information, see the [Actor definition](https://docs.apify.com/platform/actors/development/actor-definition) documentation.
+| Field | Description |
+| --- | --- |
+| `source` | Source platform, currently `x.com` |
+| `source_actor` | Apify Store actor used to fetch the X data |
+| `scraped_at` | UTC timestamp for the run payload |
+| `max_posts_per_candidate` | Post limit used for each candidate |
+| `candidate_count` | Number of candidate buckets in the payload |
+| `total_posts` | Total posts included across all candidates |
+| `candidates` | Array of candidate result objects |
+| `candidates[].name` | Candidate label |
+| `candidates[].query` | Search query used on X |
+| `candidates[].status` | Scraping status for that candidate |
+| `candidates[].post_count` | Number of posts returned for that candidate |
+| `candidates[].posts` | Array of post objects for downstream AI or automation |
 
-## How it works
+## Pricing / Cost estimation
 
-This code is a Python script that uses BeautifulSoup to scrape data from a website. It then stores the website titles in a dataset.
+How much does it cost to scrape the latest candidate mentions?
 
-- The crawler starts with URLs provided from the input `startUrls` field defined by the input schema. Number of scraped pages is limited by `maxPagesPerCrawl` field from the input schema.
-- The crawler uses `requestHandler` for each URL to extract the data from the page with the BeautifulSoup library and to save the title and URL of each page to the dataset. It also logs out each result that is being saved.
+This Actor only opens a few X search pages and scrolls a limited number of times, so it should stay relatively light for small monitoring runs. Cost mainly depends on how often you schedule it and whether X is slow or harder to load on a given run.
 
-## What's included
+For the default setup with three candidates and 10 posts each, the run should remain small enough for testing and automation.
 
-- **[Apify SDK](https://docs.apify.com/sdk/python/)** - toolkit for building [Actors](https://apify.com/actors)
-- **[Crawlee for Python](https://crawlee.dev/python/)** - web scraping and browser automation library
-- **[Input schema](https://docs.apify.com/platform/actors/development/input-schema)** - define and easily validate a schema for your Actor's input
-- **[Dataset](https://docs.apify.com/sdk/python/docs/concepts/storages#working-with-datasets)** - store structured data where each object stored has the same attributes
-- **[Beautiful Soup](https://pypi.org/project/beautifulsoup4/)** - a library for pulling data out of HTML and XML files
-- **[Proxy configuration](https://docs.apify.com/platform/proxy)** - rotate IP addresses to prevent blocking
+## Tips or Advanced options
 
-## Resources
+- Keep `max_posts_per_candidate` at `10` if the payload feeds an AI prompt.
+- Add spelling variants or aliases to queries when you need broader coverage.
+- If X returns too few posts, increase `max_scrolls` slightly.
+- Use the key-value store payload in n8n when you want one clean JSON object instead of many dataset rows.
 
-- [Quick Start](https://docs.apify.com/platform/actors/development/quick-start) guide for building your first Actor
-- [Video introduction to Python SDK](https://www.youtube.com/watch?v=C8DmvJQS3jk)
-- [Webinar introducing to Crawlee for Python](https://www.youtube.com/live/ip8Ii0eLfRY)
-- [Apify Python SDK documentation](https://docs.apify.com/sdk/python/)
-- [Crawlee for Python documentation](https://crawlee.dev/python/docs/quick-start)
-- [Python tutorials in Academy](https://docs.apify.com/academy/python)
-- [Integration with Zapier](https://apify.com/integrations), Make, Google Drive and others
-- [Video guide on getting data using Apify API](https://www.youtube.com/watch?v=ViYYDHSBAKM)
+## FAQ, disclaimers, and support
 
-## Creating Actors with templates
+This Actor depends on a dedicated Apify Store X scraper actor because direct public X search pages are heavily restricted for logged-out traffic. If you run this locally, you need an `APIFY_TOKEN`; on the Apify platform that token is provided automatically.
 
-[How to create Apify Actors with web scraping code templates](https://www.youtube.com/watch?v=u-i-Korzf8w)
-
-
-## Getting started
-
-For complete information [see this article](https://docs.apify.com/platform/actors/development#build-actor-locally). To run the Actor use the following command:
-
-```bash
-apify run
-```
-
-## Deploy to Apify
-
-### Connect Git repository to Apify
-
-If you've created a Git repository for the project, you can easily connect to Apify:
-
-1. Go to [Actor creation page](https://console.apify.com/actors/new)
-2. Click on **Link Git Repository** button
-
-### Push project on your local machine to Apify
-
-You can also deploy the project on your local machine to Apify without the need for the Git repository.
-
-1. Log in to Apify. You will need to provide your [Apify API Token](https://console.apify.com/account/integrations) to complete this action.
-
-    ```bash
-    apify login
-    ```
-
-2. Deploy your Actor. This command will deploy and build the Actor on the Apify Platform. You can find your newly created Actor under [Actors -> My Actors](https://console.apify.com/actors?tab=my).
-
-    ```bash
-    apify push
-    ```
-
-## Documentation reference
-
-To learn more about Apify and Actors, take a look at the following resources:
-
-- [Apify SDK for JavaScript documentation](https://docs.apify.com/sdk/js)
-- [Apify SDK for Python documentation](https://docs.apify.com/sdk/python)
-- [Apify Platform documentation](https://docs.apify.com/platform)
-- [Join our developer community on Discord](https://discord.com/invite/jyEM2PRvMU)
+Use the Actor in compliance with X terms, local law, and your internal data policies. If you later want account-level enrichment, topic clustering, or automatic sentiment scoring in the Actor itself, those can be added as follow-up improvements.

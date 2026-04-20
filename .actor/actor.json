@@ -2,18 +2,22 @@
 	"$schema": "https://apify.com/schemas/v1/actor.ide.json",
 	"actorSpecification": 1,
 	"name": "x-colombian-presidential-run",
-	"title": "Getting started with Python Crawlee and BeautifulSoup",
-	"description": "Scrapes titles of websites using Crawlee and BeautifulSoup.",
-	"version": "0.0",
+	"title": "X Colombia Candidate Monitor",
+	"description": "Collects the latest X posts for Iv\u00e1n Cepeda, Paloma Valencia, and Abelardo De La Espriella and outputs a single JSON payload for n8n.",
+	"version": "0.1",
 	"buildTag": "latest",
 	"meta": {
 		"templateId": "python-crawlee-beautifulsoup",
-		"generatedBy": "<FILL-IN-MODEL>"
+		"generatedBy": "OpenCode with gpt-5.4"
 	},
 	"input": "./input_schema.json",
 	"output": "./output_schema.json",
+	"environmentVariables": {
+		"SOURCE_APIFY_TOKEN": "@source-apify-token"
+	},
 	"storages": {
-		"dataset": "./dataset_schema.json"
+		"dataset": "./dataset_schema.json",
+		"keyValueStore": "./key_value_store_schema.json"
 	},
 	"dockerfile": "../Dockerfile"
 }
